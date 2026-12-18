@@ -1,0 +1,587 @@
+/* ==========================================================================
+   Retrospectiva "11 milhões" · classes novas (complementa o sicoob-styles.css)
+
+   O que já vem do sicoob-styles.css e NÃO é repetido aqui:
+   cores (c-branco, c-verdec, c-turq, c-verdee, bg-verdee-600, bg-branco, bg-turq),
+   pesos (fw-700, fw-800), gap-*, nowrap, center-*, border-radius-round,
+   botões (btn btn-primary btn-verdec) e as setas do carrossel.
+   Do Bootstrap 4: carousel, d-flex, flex-column, align-*, justify-*, text-*, h-100, sr-only.
+
+   Tudo fica sob .retro, então nada aqui afeta o restante do site.
+
+   Índice
+   1. Palco e unidade proporcional
+   2. Quadro, conteúdo e tipografia
+   3. Objetos, luzes e texturas
+   4. Componentes das telas
+   5. Animações de entrada (retro-a-* e retro-s-*)
+   6. Animações contínuas (retro-fx-*)
+   7. Controles: progresso, som, pausa, setas e ações
+   8. Movimento reduzido
+   ========================================================================== */
+
+/* 1. Palco e unidade proporcional
+   --retro-u vale 1/1080 da largura do quadro (9:16), a mesma unidade do vídeo.
+   Todas as medidas das telas usam essa unidade, então o layout escala inteiro
+   do celular ao desktop sem media queries. */
+.retro {
+  --retro-u: calc(min(100vw, 56.25vh, 640px) / 1080);
+  --retro-luz-op: .28;
+  --retro-dur: 7s;
+  --retro-e66: cubic-bezier(.66, 0, .34, 1);     /* a "easy ease" do vídeo */
+  --retro-saida: cubic-bezier(.16, 1, .3, 1);    /* chegada rápida, para impactos */
+  --retro-ui: var(--branco);
+  --retro-ui-trilho: rgba(255, 255, 255, .32);
+  height: var(--retro-altura, 100vh);            /* ajuste --retro-altura se houver cabeçalho fixo */
+  min-height: 420px;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline-offset: -3px;
+}
+@supports (height: 100dvh) {
+  .retro { height: var(--retro-altura, 100dvh); }
+}
+@supports (width: 1cqw) {
+  .retro {
+    container-type: size;
+    --retro-u: calc(min(100cqw, 56.25cqh, 640px) / 1080);
+  }
+}
+.retro.is-claro {
+  --retro-ui: var(--verdee);
+  --retro-ui-trilho: rgba(0, 54, 65, .2);
+}
+.retro .retro-palco { cursor: pointer; touch-action: pan-y; }
+.retro img { pointer-events: none; max-width: none; }
+.retro p { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .retro .carousel-item { transition: transform .55s var(--retro-e66); }
+}
+
+/* 2. Quadro, conteúdo e tipografia */
+.retro-quadro {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  margin: auto;
+  width: calc(1080 * var(--retro-u));
+  height: calc(1920 * var(--retro-u));
+}
+.retro-conteudo {
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  padding: calc(200 * var(--retro-u)) calc(90 * var(--retro-u)) calc(240 * var(--retro-u));
+  z-index: 3;
+}
+.retro-conteudo--topo { padding-top: calc(330 * var(--retro-u)); }
+.retro-conteudo--recuo { padding-left: calc(120 * var(--retro-u)); }
+
+.retro .retro-titulo { line-height: .9; letter-spacing: -.045em; }
+.retro .retro-apoio { line-height: 1.14; letter-spacing: -.015em; }
+.retro .retro-numero { line-height: .8; }
+
+/* Escala de fonte: o número é o tamanho no quadro de 1080 de largura */
+.retro .retro-fs-60 { font-size: calc(60 * var(--retro-u)); }
+.retro .retro-fs-66 { font-size: calc(66 * var(--retro-u)); }
+.retro .retro-fs-74 { font-size: calc(74 * var(--retro-u)); }
+.retro .retro-fs-82 { font-size: calc(82 * var(--retro-u)); }
+.retro .retro-fs-96 { font-size: calc(96 * var(--retro-u)); }
+.retro .retro-fs-110 { font-size: calc(110 * var(--retro-u)); }
+.retro .retro-fs-126 { font-size: calc(126 * var(--retro-u)); }
+.retro .retro-fs-150 { font-size: calc(150 * var(--retro-u)); }
+.retro .retro-fs-170 { font-size: calc(170 * var(--retro-u)); }
+.retro .retro-fs-200 { font-size: calc(200 * var(--retro-u)); }
+.retro .retro-fs-240 { font-size: calc(240 * var(--retro-u)); }
+.retro .retro-fs-400 { font-size: calc(400 * var(--retro-u)); }
+
+.retro .retro-mt-10 { margin-top: calc(10 * var(--retro-u)); }
+.retro .retro-mt-20 { margin-top: calc(20 * var(--retro-u)); }
+.retro .retro-mt-30 { margin-top: calc(30 * var(--retro-u)); }
+.retro .retro-mt-40 { margin-top: calc(40 * var(--retro-u)); }
+.retro .retro-mt-60 { margin-top: calc(60 * var(--retro-u)); }
+
+.retro-ib { display: inline-block; position: relative; }
+/* Palavras e letras criadas pelo JS */
+.retro-m { display: inline-block; white-space: nowrap; }
+.retro-i { display: inline-block; }
+.retro-s-mascara .retro-m {
+  overflow: hidden;
+  vertical-align: top;
+  padding: .1em 0 .14em;
+  margin: -.1em 0 -.14em;
+}
+
+/* 3. Objetos, luzes e texturas */
+.retro-obj {
+  position: absolute;
+  left: calc(var(--x) * var(--retro-u));
+  top: calc(var(--y) * var(--retro-u));
+  width: calc(var(--w) * var(--retro-u));
+  transform: rotate(var(--giro, 0deg));
+  z-index: 2;
+}
+.retro-obj img,
+.retro-coracao img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(26 * var(--retro-u)) calc(40 * var(--retro-u)) rgba(0, 30, 36, .45));
+}
+.retro-espelho { transform: scaleX(-1); }
+
+.retro-luz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1720 * var(--retro-u));
+  height: calc(2150 * var(--retro-u));
+  margin: calc(-1075 * var(--retro-u)) 0 0 calc(-860 * var(--retro-u));
+  opacity: var(--retro-luz-op);
+}
+.retro-vazada {
+  position: absolute;
+  left: calc(var(--x) * var(--retro-u));
+  top: calc(var(--y) * var(--retro-u));
+  font-size: calc(var(--fs) * var(--retro-u));
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: .8;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: calc(4 * var(--retro-u)) rgba(255, 255, 255, .08);
+  transform: rotate(var(--giro, 0deg));
+}
+.retro-vazada::before { content: attr(data-t); }
+.retro-plantio {
+  position: absolute;
+  left: -30%; top: -20%;
+  width: 160%; height: 140%;
+  background: repeating-linear-gradient(-58deg, rgba(255, 255, 255, .045) 0 calc(5 * var(--retro-u)), transparent calc(5 * var(--retro-u)) calc(58 * var(--retro-u)));
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}
+.retro-aneis {
+  position: absolute;
+  left: -40%; top: -25%;
+  width: 180%; height: 150%;
+  background: repeating-radial-gradient(circle at 50% 45%, transparent 0 calc(70 * var(--retro-u)), rgba(255, 255, 255, .1) calc(70 * var(--retro-u)) calc(75 * var(--retro-u)));
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent);
+  mask-image: radial-gradient(closest-side, #000 50%, transparent);
+}
+
+/* 4. Componentes das telas */
+.retro-letreiro {
+  width: calc(780 * var(--retro-u));
+  height: auto;
+  margin: calc(-6 * var(--retro-u)) 0 calc(10 * var(--retro-u));
+}
+.retro-coracao { width: calc(300 * var(--retro-u)); }
+.retro-fio { width: calc(130 * var(--retro-u)); height: calc(6 * var(--retro-u)); }
+
+/* Balão do Pix */
+.retro-balao {
+  position: relative;
+  border-radius: calc(70 * var(--retro-u));
+  padding: calc(50 * var(--retro-u)) calc(64 * var(--retro-u));
+  margin: calc(10 * var(--retro-u)) 0 calc(40 * var(--retro-u));
+}
+.retro-balao::after {
+  content: "";
+  position: absolute;
+  left: calc(110 * var(--retro-u));
+  bottom: calc(-34 * var(--retro-u));
+  width: calc(80 * var(--retro-u));
+  height: calc(80 * var(--retro-u));
+  background: inherit;
+  border-radius: calc(12 * var(--retro-u));
+  transform: rotate(45deg);
+}
+.retro .retro-balao-texto {
+  position: relative;
+  z-index: 1;
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+.retro-digitando {
+  position: absolute;
+  left: calc(64 * var(--retro-u));
+  top: 50%;
+  margin-top: calc(-17 * var(--retro-u));
+  display: flex;
+  z-index: 1;
+}
+.retro-digitando i {
+  width: calc(34 * var(--retro-u));
+  height: calc(34 * var(--retro-u));
+  margin-right: calc(18 * var(--retro-u));
+  border-radius: 50%;
+  background: var(--verdee);
+}
+.retro-cursor {
+  display: inline-block;
+  width: calc(10 * var(--retro-u));
+  height: calc(100 * var(--retro-u));
+  margin-left: calc(8 * var(--retro-u));
+  vertical-align: calc(-14 * var(--retro-u));
+  background: var(--verdee);
+}
+/* Anel de choque do "1 bilhão" */
+.retro-anel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(320 * var(--retro-u));
+  height: calc(320 * var(--retro-u));
+  margin: calc(-160 * var(--retro-u)) 0 0 calc(-160 * var(--retro-u));
+  border: calc(10 * var(--retro-u)) solid var(--branco);
+  border-radius: 50%;
+}
+/* Onda do áudio */
+.retro-onda { height: calc(150 * var(--retro-u)); }
+.retro-onda i {
+  width: calc(20 * var(--retro-u));
+  height: 100%;
+  margin-right: calc(12 * var(--retro-u));
+  border-radius: 99px;
+  background: var(--turq);
+}
+
+/* 5. Animações de entrada
+   Só rodam na tela ativa (.is-tocando, posta pelo JS). Antes disso o elemento fica no estado inicial.
+   --d = atraso · --t = duração · --passo = intervalo entre palavras/letras · --de = escala inicial */
+.retro.is-pronto [class*="retro-a-"],
+.retro.is-pronto [class*="retro-s-"] .retro-i,
+.retro.is-pronto .retro-onda i { opacity: 0; }
+.retro.is-pronto .retro-s-mascara .retro-i { opacity: 1; transform: translateY(115%); }
+
+.retro .is-tocando [class*="retro-a-"],
+.retro .is-tocando [class*="retro-s-"] .retro-i {
+  animation-duration: var(--t, .6s);
+  animation-timing-function: var(--retro-e66);
+  animation-delay: var(--d, 0s);
+  animation-fill-mode: both;
+}
+.retro .is-tocando [class*="retro-s-"] .retro-i {
+  animation-delay: calc(var(--d, 0s) + var(--i, 0) * var(--passo, .2s));
+}
+
+/* Por palavra ou por letra (o JS separa o texto) */
+.retro-s-palavras { --t: .45s; --passo: .2s; }
+.retro-s-mascara { --t: .55s; --passo: .09s; }
+.retro-s-letras { --t: .5s; --passo: .018s; }
+.retro-s-maquina { --t: .01s; --passo: .03s; }
+.retro-s-digitar { --t: .06s; --passo: .06s; }
+.retro-s-rajada { --t: .36s; --passo: .035s; }
+.retro .is-tocando .retro-s-palavras .retro-i { animation-name: retro-palavra; }
+.retro .is-tocando .retro-s-mascara .retro-i { animation-name: retro-mascara; }
+.retro .is-tocando .retro-s-letras .retro-i { animation-name: retro-letra; }
+.retro .is-tocando .retro-s-maquina .retro-i { animation-name: retro-aparecer; animation-timing-function: linear; }
+.retro .is-tocando .retro-s-digitar .retro-i { animation-name: retro-digitar; animation-timing-function: step-end; }
+.retro .is-tocando .retro-s-rajada .retro-i { animation-name: retro-rajada; animation-timing-function: var(--retro-saida); }
+
+/* Elemento inteiro */
+.retro-a-deslizar-e { --t: .7s; --de-x: -120; }
+.retro-a-deslizar-d { --t: .7s; --de-x: 120; }
+.retro-a-abrir { --t: .9s; }
+.retro-a-surgir { --t: .8s; }
+.retro-a-voar-d { --t: 1.3s; --vx: 280%; --vy: -120%; }
+.retro-a-voar-e { --t: 1.3s; --vx: -280%; --vy: 120%; }
+.retro-a-entrar { --t: .9s; }
+.retro-a-balao { --t: .55s; }
+.retro-a-cair { --t: .32s; }
+.retro-a-anel { --t: .75s; }
+.retro-a-fio { --t: .5s; }
+.retro-a-pontos { --t: .85s; }
+.retro-a-piscar { --t: .6s; }
+.retro .is-tocando .retro-a-deslizar-e,
+.retro .is-tocando .retro-a-deslizar-d { animation-name: retro-entrar; }
+.retro .is-tocando .retro-a-abrir { animation-name: retro-abrir; }
+.retro .is-tocando .retro-a-escalar { animation-name: retro-escalar; }
+.retro .is-tocando .retro-a-impacto { animation-name: retro-impacto; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-surgir { animation-name: retro-surgir; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-voar-d,
+.retro .is-tocando .retro-a-voar-e { animation-name: retro-voar; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-entrar { animation-name: retro-entrar; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-balao { animation-name: retro-balao; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-cair { animation-name: retro-cair; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-anel { animation-name: retro-anel; animation-timing-function: var(--retro-saida); }
+.retro .is-tocando .retro-a-fio { animation-name: retro-fio; }
+.retro .is-tocando .retro-a-subir { animation-name: retro-subir; }
+.retro .is-tocando .retro-a-pontos { animation-name: retro-pontos; animation-timing-function: linear; }
+.retro .is-tocando .retro-a-piscar { animation-name: retro-piscar; animation-timing-function: step-end; animation-iteration-count: 3; animation-fill-mode: forwards; }
+
+@keyframes retro-palavra {
+  from { opacity: 0; transform: translateY(30%) scale(var(--de, 1.25)); filter: blur(calc(6 * var(--retro-u))); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes retro-mascara {
+  from { opacity: 1; transform: translateY(115%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-letra {
+  from { opacity: 0; transform: translateY(70%) rotate(8deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* cada letra entra com um cursor à direita, que some quando a próxima chega */
+@keyframes retro-digitar {
+  0% { opacity: 0; box-shadow: none; }
+  1% { opacity: 1; box-shadow: .09em 0 0 0 currentColor; }
+  100% { opacity: 1; box-shadow: none; }
+}
+@keyframes retro-rajada {
+  from { opacity: 0; transform: translateX(calc(260 * var(--retro-u))) scale(1.7); filter: blur(calc(12 * var(--retro-u))); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes retro-entrar {
+  from { opacity: 0; transform: translate(calc(var(--de-x, 0) * var(--retro-u)), calc(var(--de-y, 0) * var(--retro-u))) rotate(var(--de-giro, var(--giro, 0deg))); }
+  to { opacity: 1; transform: rotate(var(--giro, 0deg)); }
+}
+@keyframes retro-abrir {
+  from { opacity: 0; letter-spacing: .35em; }
+  to { opacity: 1; }
+}
+@keyframes retro-escalar {
+  from { opacity: 0; transform: scale(var(--de, .5)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-impacto {
+  0% { opacity: 0; transform: scale(var(--de, 1.9)); }
+  55% { opacity: 1; transform: scale(.97); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes retro-surgir {
+  from { opacity: 0; transform: scale(.5); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-voar {
+  from { opacity: 0; transform: translate(var(--vx), var(--vy)) scale(.5); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-balao {
+  from { opacity: 0; transform: scale(.3) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-cair {
+  from { opacity: 0; transform: scale(4.2) rotate(-24deg); filter: blur(calc(30 * var(--retro-u))); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes retro-anel {
+  from { opacity: 1; transform: scale(.2); }
+  to { opacity: 0; transform: scale(3.2); }
+}
+@keyframes retro-fio {
+  from { opacity: 1; transform: scaleX(0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-subir {
+  from { opacity: 0; transform: translateY(calc(40 * var(--retro-u))); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-pontos {
+  0%, 100% { opacity: 0; }
+  12%, 96% { opacity: 1; }
+}
+@keyframes retro-piscar {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* 6. Animações contínuas (não escondem o elemento) */
+.retro .is-tocando .retro-quadro { animation: retro-deriva var(--retro-dur) ease-out both; }
+.retro .is-tocando .retro-luz { animation: retro-luz 7s ease-in-out infinite alternate; }
+.retro .is-tocando .retro-luz.retro-espelho { animation-name: retro-luz-espelho; }
+.retro .is-tocando .retro-fx-flutuar { animation: retro-flutuar 3.6s ease-in-out infinite alternate; }
+.retro .is-tocando .retro-fx-flutuar.retro-espelho { animation-name: retro-flutuar-espelho; }
+.retro .is-tocando .retro-fx-pulsar { animation: retro-pulsar .7s var(--retro-saida) 1s infinite; }
+.retro .is-tocando .retro-fx-aneis { animation: retro-aneis 12s linear both; }
+.retro .is-tocando .retro-fx-tremer { animation: retro-tremer .1s linear var(--d, 0s) 8; }
+.retro .is-tocando .retro-fx-clique { animation: retro-clique .7s var(--retro-saida) var(--d, 0s); transform-origin: 0 50%; }
+.retro .is-tocando .retro-fx-girar { animation: retro-girar 1.4s cubic-bezier(.45, 0, .55, 1) var(--d, 0s) both; }
+.retro .is-tocando .retro-digitando i { animation: retro-ponto .28s ease-in-out infinite alternate; }
+.retro .is-tocando .retro-digitando i:nth-child(2) { animation-delay: .14s; }
+.retro .is-tocando .retro-digitando i:nth-child(3) { animation-delay: .28s; }
+.retro .is-tocando .retro-onda i {
+  animation:
+    retro-onda-entrar .3s var(--retro-e66) calc(var(--d, 0s) + var(--i, 0) * .04s) both,
+    retro-onda-pulsar .36s ease-in-out calc(var(--d, 0s) + .5s + var(--i, 0) * .05s) infinite alternate;
+}
+
+@keyframes retro-deriva {
+  from { transform: none; }
+  to { transform: scale(1.025); }
+}
+@keyframes retro-luz {
+  from { opacity: calc(var(--retro-luz-op) * .72); transform: scale(1) rotate(0deg); }
+  to { opacity: var(--retro-luz-op); transform: scale(1.08) rotate(4deg); }
+}
+@keyframes retro-luz-espelho {
+  from { opacity: calc(var(--retro-luz-op) * .72); transform: scaleX(-1) scale(1) rotate(0deg); }
+  to { opacity: var(--retro-luz-op); transform: scaleX(-1) scale(1.08) rotate(4deg); }
+}
+@keyframes retro-flutuar {
+  from { transform: translateY(calc(-9 * var(--retro-u))) rotate(-3deg); }
+  to { transform: translateY(calc(9 * var(--retro-u))) rotate(3deg); }
+}
+@keyframes retro-flutuar-espelho {
+  from { transform: scaleX(-1) translateY(calc(-9 * var(--retro-u))) rotate(-3deg); }
+  to { transform: scaleX(-1) translateY(calc(9 * var(--retro-u))) rotate(3deg); }
+}
+@keyframes retro-pulsar {
+  from { transform: scale(1.1); }
+  to { transform: none; }
+}
+@keyframes retro-aneis {
+  from { transform: scale(.9); }
+  to { transform: scale(1.08) rotate(8deg); }
+}
+@keyframes retro-tremer {
+  50% { transform: translateX(calc(5 * var(--retro-u))); }
+}
+@keyframes retro-clique {
+  0%, 35% { transform: scale(.92); animation-timing-function: var(--retro-saida); }
+  34%, 100% { transform: none; }
+}
+@keyframes retro-girar {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(166deg); }
+}
+@keyframes retro-ponto {
+  to { transform: translateY(calc(-16 * var(--retro-u))); }
+}
+@keyframes retro-onda-entrar {
+  from { opacity: 0; transform: scaleY(.1); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes retro-onda-pulsar {
+  from { transform: none; }
+  to { transform: scaleY(var(--h, .5)); }
+}
+
+/* Pausa: congela tudo o que está animando, inclusive a barra de progresso */
+.retro.is-pausado .retro-slide *,
+.retro.is-pausado .retro-progresso-barra { animation-play-state: paused !important; }
+
+/* 7. Controles */
+.retro-topo {
+  position: absolute;
+  top: 0; right: 0; left: 0;
+  width: 100%;
+  max-width: calc(1080 * var(--retro-u) + 24px);
+  margin: 0 auto;
+  padding: 10px 12px 0;
+  z-index: 20;
+  cursor: default;
+}
+.retro-progresso-item {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0 2px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.retro-progresso-trilho {
+  display: block;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--retro-ui-trilho);
+  overflow: hidden;
+  transition: background-color .3s;
+}
+.retro-progresso-barra {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--retro-ui);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: background-color .3s;
+}
+.retro-progresso-item.is-visto .retro-progresso-barra,
+.retro-progresso-item.is-ativo .retro-progresso-barra { transform: none; }
+.retro.is-autoplay .retro-progresso-item.is-ativo .retro-progresso-barra {
+  animation: retro-progresso var(--retro-dur) linear both;
+}
+@keyframes retro-progresso {
+  from { transform: scaleX(0); }
+  to { transform: none; }
+}
+
+.retro-botao {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--retro-ui);
+  fill: currentColor;
+  cursor: pointer;
+  transition: var(--transition-1);
+}
+.retro-botao:hover { background: var(--retro-ui-trilho); }
+
+/* Som: enquanto está desligado, um anel sai do botão três vezes para avisar que há trilha */
+.retro-botao-som { position: relative; }
+.retro.is-pronto .retro-botao-som[aria-pressed="false"]::after {
+  content: "";
+  position: absolute;
+  top: 14px; left: 14px;
+  width: 12px; height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: retro-anel 1.6s ease-out 1.5s 3;
+}
+
+/* Setas: reaproveitam o carrossel do sicoob-styles; aqui só a posição e a cor sobre o fundo escuro */
+.retro.acland .retro-palco .carousel-control-prev,
+.retro.acland .retro-palco .carousel-control-next {
+  z-index: 15;
+  filter: brightness(0) invert(1);
+}
+.retro.acland.is-claro .retro-palco .carousel-control-prev,
+.retro.acland.is-claro .retro-palco .carousel-control-next { filter: none; }
+.retro.acland .retro-palco .carousel-control-prev { left: max(8px, calc(50% - 540 * var(--retro-u) - 74px)); }
+.retro.acland .retro-palco .carousel-control-next { right: max(8px, calc(50% - 540 * var(--retro-u) - 74px)); }
+.retro.acland .retro-palco .carousel-control-prev.disabled,
+.retro.acland .retro-palco .carousel-control-next.disabled { pointer-events: none; }
+@media (max-width: 767.98px) {
+  /* no celular a navegação é por toque nas laterais; as setas só aparecem com foco de teclado */
+  .retro.acland .retro-palco .carousel-control-prev,
+  .retro.acland .retro-palco .carousel-control-next { opacity: 0; pointer-events: none; }
+  .retro.acland .retro-palco .carousel-control-prev:focus-visible,
+  .retro.acland .retro-palco .carousel-control-next:focus-visible { opacity: 1; }
+}
+
+.retro-acoes {
+  position: absolute;
+  right: 0; left: 0;
+  top: calc(50% + 300 * var(--retro-u));
+  z-index: 10;
+}
+
+/* 8. Movimento reduzido: sem animação, tudo visível de imediato */
+@media (prefers-reduced-motion: reduce) {
+  .retro .retro-slide *,
+  .retro .retro-progresso-barra,
+  .retro .retro-botao-som::after { animation: none !important; }
+  .retro.is-pronto [class*="retro-a-"],
+  .retro.is-pronto [class*="retro-s-"] .retro-i,
+  .retro.is-pronto .retro-onda i { opacity: 1; }
+  .retro.is-pronto .retro-s-mascara .retro-i { transform: none; }
+  .retro.is-pronto .retro-a-pontos,
+  .retro.is-pronto .retro-a-piscar,
+  .retro.is-pronto .retro-a-anel { opacity: 0; }
+}

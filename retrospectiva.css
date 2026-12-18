@@ -59,8 +59,38 @@
 .retro img { pointer-events: none; max-width: none; }
 .retro p { margin: 0; }
 
+/* Troca de tela: o percurso da câmera do vídeo. A tela que entra vem de onde ela fica no
+   mundo do vídeo (--retro-ax, --retro-ay), a que sai segue para o lado oposto (--retro-bx,
+   --retro-by) e as duas se cruzam em fusão. Como cada tela repete as luzes das vizinhas nas
+   posições medidas, o fundo segue contínuo de uma tela para a outra, sem luz surgindo ou
+   sumindo de uma vez. O JS preenche as variáveis a cada troca; os valores abaixo são a
+   troca lateral, usada nos saltos e com data-transicao="lateral". */
+.retro .retro-palco {
+  --retro-ax: 1080;
+  --retro-ay: 0;
+  --retro-bx: -1080;
+  --retro-by: 0;
+  --retro-dr: 0deg;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .retro .carousel-item { transition: transform .55s var(--retro-e66); }
+  .retro .carousel-item { transition: transform .7s var(--retro-e66), opacity .7s linear; }
+  .retro .carousel-item-next:not(.carousel-item-left),
+  .retro .active.carousel-item-right {
+    transform: translate(calc(var(--retro-ax) * var(--retro-u)), calc(var(--retro-ay) * var(--retro-u))) rotate(calc(var(--retro-dr) * -1));
+    opacity: 0;
+  }
+  .retro .carousel-item-prev:not(.carousel-item-right),
+  .retro .active.carousel-item-left {
+    transform: translate(calc(var(--retro-bx) * var(--retro-u)), calc(var(--retro-by) * var(--retro-u))) rotate(var(--retro-dr));
+    opacity: 0;
+  }
+}
+/* A tela clara é um painel maior que o quadro, para a borda dele não cruzar a tela na troca */
+.retro .retro-slide[data-tema="claro"]::before {
+  content: "";
+  position: absolute;
+  top: -40%; right: -8%; bottom: -40%; left: -8%;
+  background: inherit;
 }
 
 /* 2. Quadro, conteúdo e tipografia */

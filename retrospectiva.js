@@ -62,6 +62,7 @@
     this.total = this.$slides.length;
     this.atual = Math.max(0, this.$slides.index(this.$slides.filter('.active')));
     this.autoplay = this.$el.attr('data-autoplay') !== 'false' && !REDUZIDO;
+    this.camera = this.$el.attr('data-transicao') !== 'lateral';
     this.iniciado = false;
     this.audio = this.$el.find('.retro-audio')[0] || null;
     this.som = false;
@@ -106,7 +107,10 @@
     this.$palco.find('.carousel-control-prev').toggleClass('disabled', i === 0).attr('aria-disabled', i === 0);
     this.$palco.find('.carousel-control-next').toggleClass('disabled', i === this.total - 1).attr('aria-disabled', i === this.total - 1);
     // adianta o carregamento das imagens das duas próximas telas
-    this.$slides.slice(i + 1, i + 3).find('img[loading="lazy"]').attr('loading', 'eager');
+    // e já decodifica, para a troca não engasgar no primeiro quadro
+    this.$slides.slice(i + 1, i + 3).find('img[loading="lazy"]').attr('loading', 'eager').each(function () {
+      if (this.decode) { this.decode().catch($.noop); }
+    });
   };
 
   /* Dispara as animações da tela i e reinicia a barra de progresso dela */
@@ -148,6 +152,38 @@
   Retro.prototype.limpar = function () {
     $.each(this.timers, function (_, t) { window.clearTimeout(t); });
     this.timers = [];
+  };
+
+  /* Percurso da câmera entre telas vizinhas, medido no vídeo. Cada linha vale para a troca
+     entre a tela n e a n + 1: onde a seguinte aparece vista da atual (x, y), onde a atual
+     aparece vista da seguinte (x, y) e o giro da câmera em graus. Unidade: a do quadro. */
+  var CAMERA = [
+    [974, 338, -943, -449, 6],
+    [996, -129, -990, 241, -6],
+    [56, 1578, -200, -1544, -5],
+    [-953, 257, 968, -180, 5],
+    [-987, 109, 977, -56, 4],
+    [-192, 1667, 70, -1685, -4],
+    [986, 116, -996, -73, -3],
+    [966, -176, -986, 116, 3],
+    [60, 1801, 20, -1811, 3],
+    [-995, 56, 977, -116, -3],
+    [-985, -58, 976, -1, -4],
+    [170, 1632, -65, -1613, 4],
+    [907, 230, -925, -232, 0]
+  ];
+  var LATERAL = [1080, 0, -1080, 0, 0];
+
+  /* Aponta a transição do carrossel para o caminho entre as telas "de" e "para" */
+  Retro.prototype.mirar = function (de, para) {
+    var vizinhas = Math.abs(de - para) === 1 && this.total === CAMERA.length + 1;
+    var c = (this.camera && vizinhas && CAMERA[Math.min(de, para)]) || LATERAL;
+    var estilo = this.$palco[0].style;
+    estilo.setProperty('--retro-ax', c[0]);
+    estilo.setProperty('--retro-ay', c[1]);
+    estilo.setProperty('--retro-bx', c[2]);
+    estilo.setProperty('--retro-by', c[3]);
+    estilo.setProperty('--retro-dr', c[4] + 'deg');
   };
 
   Retro.prototype.ir = function (destino) {
@@ -234,6 +270,7 @@
 
     // troca de tela (setas, arrastar, toque, teclado ou avanço automático)
     this.$palco.on('slide.bs.carousel', function (e) {
+      self.mirar(e.from, e.to);
       self.tocar(self.$slides.index(e.relatedTarget));
     }).on('slid.bs.carousel', function () {
       self.$slides.not('.active').removeClass('is-tocando');

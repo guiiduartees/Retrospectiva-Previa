@@ -133,15 +133,19 @@
 }
 .retro-espelho { transform: scaleX(-1); }
 
+/* Luzes: --x e --y partem do centro do quadro. Cada tela leva a luz da própria cena
+   e as das cenas vizinhas, como a câmera do vídeo enxerga o mundo naquele ponto. */
 .retro-luz {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  left: calc(50% + var(--x, 0) * var(--retro-u));
+  top: calc(50% + var(--y, 0) * var(--retro-u));
   width: calc(1720 * var(--retro-u));
   height: calc(2150 * var(--retro-u));
   margin: calc(-1075 * var(--retro-u)) 0 0 calc(-860 * var(--retro-u));
   opacity: var(--retro-luz-op);
+  transform: rotate(var(--giro, 0deg)) scaleX(var(--retro-sx, 1));
 }
+.retro-luz.retro-espelho { --retro-sx: -1; }
 .retro-vazada {
   position: absolute;
   left: calc(var(--x) * var(--retro-u));
@@ -397,8 +401,7 @@
 
 /* 6. Animações contínuas (não escondem o elemento) */
 .retro .is-tocando .retro-quadro { animation: retro-deriva var(--retro-dur) ease-out both; }
-.retro .is-tocando .retro-luz { animation: retro-luz 7s ease-in-out infinite alternate; }
-.retro .is-tocando .retro-luz.retro-espelho { animation-name: retro-luz-espelho; }
+.retro .is-tocando .retro-fx-luz { animation: retro-luz 7s ease-in-out infinite alternate; }
 .retro .is-tocando .retro-fx-flutuar { animation: retro-flutuar 3.6s ease-in-out infinite alternate; }
 .retro .is-tocando .retro-fx-flutuar.retro-espelho { animation-name: retro-flutuar-espelho; }
 .retro .is-tocando .retro-fx-pulsar { animation: retro-pulsar .7s var(--retro-saida) 1s infinite; }
@@ -420,12 +423,8 @@
   to { transform: scale(1.025); }
 }
 @keyframes retro-luz {
-  from { opacity: calc(var(--retro-luz-op) * .72); transform: scale(1) rotate(0deg); }
-  to { opacity: var(--retro-luz-op); transform: scale(1.08) rotate(4deg); }
-}
-@keyframes retro-luz-espelho {
-  from { opacity: calc(var(--retro-luz-op) * .72); transform: scaleX(-1) scale(1) rotate(0deg); }
-  to { opacity: var(--retro-luz-op); transform: scaleX(-1) scale(1.08) rotate(4deg); }
+  from { opacity: calc(var(--retro-luz-op) * .72); transform: rotate(var(--giro, 0deg)) scaleX(var(--retro-sx, 1)) scale(1); }
+  to { opacity: var(--retro-luz-op); transform: rotate(calc(var(--giro, 0deg) + 4deg)) scaleX(var(--retro-sx, 1)) scale(1.08); }
 }
 @keyframes retro-flutuar {
   from { transform: translateY(calc(-9 * var(--retro-u))) rotate(-3deg); }
@@ -480,7 +479,12 @@
   padding: 10px 12px 0;
   z-index: 20;
   cursor: default;
+  transition: opacity .2s;
 }
+/* Segurar a tela pausa, como nos stories, e limpa a tela: somem o topo e as setas */
+.retro.is-segurando .retro-topo,
+.retro.acland.is-segurando .retro-palco .carousel-control-prev,
+.retro.acland.is-segurando .retro-palco .carousel-control-next { opacity: 0; }
 .retro-progresso-item {
   flex: 1 1 0;
   min-width: 0;

@@ -162,6 +162,7 @@
     var pausado = false;
     $.each(this.pausas, function (_, v) { pausado = pausado || v; });
     this.$el.toggleClass('is-pausado', pausado);
+    this.$el.toggleClass('is-segurando', !!this.pausas.toque);   // tela limpa enquanto o dedo segura
     this.pausado = pausado;
     this.afinar();
 
